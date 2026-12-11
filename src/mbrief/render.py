@@ -13,8 +13,8 @@ T = {
         "down": "P(down >5%)", "up": "P(up >5%)", "iv": "implied vol", "earn": "Next earnings",
         "filings": "New SEC filings", "none_filings": "", "summary": "Summary (AI-written, not scored)",
         "record": "Track record", "error": "no option data today",
-        "rec_few": "{n} of the {m} forecasts needed have been scored so far, so there is not enough to judge yet ({o} waiting for their expiry).",
-        "rec_ok": "{n} forecasts scored ({f} to {l}). The 68% range held the close {r68:.0%} of the time (target 68%), the 90% range {r90:.0%} (target 90%). Moves beyond 5%: priced at {said:.0%} on average, happened {saw:.0%}.",
+        "rec_few": "{n} of the {m} outcomes needed have been scored so far, so there is not enough to judge yet ({k} forecasts scored, {o} waiting for their expiry; forecasts for the same ticker and expiry share one outcome and count once).",
+        "rec_ok": "{n} outcomes scored ({k} forecasts, {d} expiry dates, {f} to {l}; each ticker and expiry counts once). The 68% range held the close {r68:.0%} of the time (target 68%), the 90% range {r90:.0%} (target 90%). Moves beyond 5%: priced at {said:.0%} on average, happened {saw:.0%}.",
         "foot": "Ranges and probabilities are risk-neutral: what option prices imply, which includes a premium for risk. They are not return forecasts and not investment advice. Every forecast is logged before the outcome and scored after it.",
     },
     "ko": {
@@ -22,8 +22,8 @@ T = {
         "down": "5% 넘게 하락할 확률", "up": "5% 넘게 상승할 확률", "iv": "내재변동성", "earn": "다음 실적 발표",
         "filings": "새 SEC 공시", "none_filings": "", "summary": "요약 (AI 작성, 채점 대상 아님)",
         "record": "적중 기록", "error": "오늘은 옵션 데이터 없음",
-        "rec_few": "필요한 {m}건 중 {n}건만 채점되어 아직 판단하기 이릅니다 (만기를 기다리는 예측 {o}건).",
-        "rec_ok": "채점된 예측 {n}건 ({f} ~ {l}). 68% 범위 안에 종가가 들어온 비율 {r68:.0%} (목표 68%), 90% 범위 {r90:.0%} (목표 90%). 5% 넘는 움직임: 평균 {said:.0%}로 가격에 반영, 실제로는 {saw:.0%}.",
+        "rec_few": "필요한 결과 {m}건 중 {n}건만 채점되어 아직 판단하기 이릅니다 (채점된 예측 {k}건, 만기를 기다리는 예측 {o}건. 같은 종목·같은 만기를 가리킨 예측은 결과 하나로 한 번만 셉니다).",
+        "rec_ok": "채점된 결과 {n}건 (예측 {k}건, 만기일 {d}개, {f} ~ {l}. 종목·만기마다 한 번만 셈). 68% 범위 안에 종가가 들어온 비율 {r68:.0%} (목표 68%), 90% 범위 {r90:.0%} (목표 90%). 5% 넘는 움직임: 평균 {said:.0%}로 가격에 반영, 실제로는 {saw:.0%}.",
         "foot": "범위와 확률은 위험중립 기준입니다. 옵션 가격이 함의하는 값으로 위험 프리미엄이 포함되어 있으며, 수익률 예측이나 투자 조언이 아닙니다. 모든 예측은 결과가 나오기 전에 기록되고, 나온 뒤에 채점됩니다.",
     },
 }
@@ -41,10 +41,12 @@ def blocks(date: dt.date, lang: str, rows: list[dict], card: dict, summary: str 
     """The brief as data: a header, one block per ticker, the track record and a footer."""
     t = T[lang]
     if card.get("enough"):
-        rec = t["rec_ok"].format(n=card["n_scored"], f=card["first"], l=card["last"], r68=card["rate68"],
-                                 r90=card["rate90"], said=card["said_move5"], saw=card["saw_move5"])
+        rec = t["rec_ok"].format(n=card["n_outcomes"], k=card["n_scored"], d=card["n_expiries"], f=card["first"],
+                                 l=card["last"], r68=card["rate68"], r90=card["rate90"], said=card["said_move5"],
+                                 saw=card["saw_move5"])
     else:
-        rec = t["rec_few"].format(n=card.get("n_scored", 0), m=card.get("min_scored", 20), o=card.get("n_open", 0))
+        rec = t["rec_few"].format(n=card.get("n_outcomes", 0), m=card.get("min_outcomes", 20),
+                                  k=card.get("n_scored", 0), o=card.get("n_open", 0))
     items = []
     for r in rows:
         v, px = r.get("view", {}), r.get("price", {})

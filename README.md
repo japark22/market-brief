@@ -22,13 +22,22 @@ This is the live output of this repository's own run, rewritten after every US c
 *The first brief appears here after the first scheduled run.*
 <!-- brief:end -->
 
+## Why this exists
+
+Three gaps, each easy to see once named.
+
+1. **The most useful forward-looking number is public but hard to read.** What a stock could do by next Friday is priced, with money behind it, in its option chain. Turning a chain into a range and a probability takes cleaning, an arbitrage check, a density fit and error bars, so in practice only people with a terminal see it. This brief does that work every evening and sends the answer in two lines per ticker.
+2. **Market commentary is never scored.** Newsletters, chat groups and AI summaries rarely say how often they were right. Here every number is written to a log before the outcome, the log is committed to git (so its history cannot be quietly changed), and the result is printed in every brief, good or bad.
+3. **AI agents answer market questions by guessing.** Ask an assistant how far a stock could move this week and it will often produce a plausible number from nowhere. `mbrief view` gives an agent the market's number with its uncertainty, and [`skills/market-brief`](skills/market-brief/SKILL.md) tells it how to state it: expiry, as-of time, risk-neutral, the band, and no recommendation.
+
 ## Why trust it (or not)
 
 Most market newsletters, and most AI stock summaries, never tell you how often they were right. This one cannot avoid it.
 
 - **The numbers are not opinions.** Ranges and probabilities are read off option prices with [option-implied-density](https://github.com/japark22/option-implied-density), which reports error bars and has been tested on markets where the answer is known.
 - **Every forecast is logged before the outcome.** `data/forecasts.csv` is appended to and committed by the workflow; nothing in it is edited later. A fork starts with this repository's log, so tickers you share with it come with their history; the track record in your brief covers the tickers on your watchlist.
-- **Every forecast is scored after the outcome.** Once a forecast's expiry has closed, the close is joined and the brief reports how often the 68% range held it (should be about 68%), how often the 90% range did, and how often the moves beyond 5% it priced actually happened. Below 20 scored forecasts it says there is not enough data yet.
+- **Every forecast is scored after the outcome.** Once a forecast's expiry has closed, the close is joined and the brief reports how often the 68% range held it (should be about 68%), how often the 90% range did, and how often the moves beyond 5% it priced actually happened. Below 20 scored outcomes it says there is not enough data yet.
+- **It does not overstate its own evidence.** A brief goes out every day, but a week of daily forecasts for the same ticker points at one expiry and shares one outcome, so the scorecard counts outcomes (ticker and expiry), weights each once, and reports how many distinct expiry dates they cover, since tickers expiring on the same day share the market's move. It prints no p-value: one computed as if every forecast were independent would be far too small. This is the same mistake measured in [backtest-pitfalls](https://github.com/japark22/backtest-pitfalls) (overlapping returns and pooled events).
 - **The optional AI summary cannot add numbers.** If you connect a language model, its two-sentence summary is checked: if it contains any number that is not in the brief, it is thrown away. It is labelled as unscored.
 
 One honest caveat, which the scorecard will show: option prices are *risk-neutral*. They include a premium for bearing risk, so the ranges tend to be a little wide and the chance of a big fall a little high. They describe what the market charges, not a return forecast.
@@ -78,6 +87,17 @@ commit                the log and the brief, back to your fork
 
 The closing option chain is used on purpose. Read during the session, Yahoo's delayed quotes come from different moments and contradict each other; after the close they are consistent, and they stay up until the next open, so a run that GitHub starts hours late still reads the same chain.
 
+## Use it from scripts and AI agents
+
+```bash
+pip install git+https://github.com/japark22/market-brief
+mbrief view NVDA SPX --days 7        # JSON: ranges, 5% move probabilities with bands, warnings, track record
+```
+
+Nothing is logged or sent by `view`; it reads the same sources as the brief, for any ticker, at any time (with a caution while the US session is open).
+
+To let an AI coding or research agent use it, copy [`skills/market-brief`](skills/market-brief/SKILL.md) into the agent's skills folder, or paste the file into its instructions. It follows the SKILL.md format several agents read, and it tells the agent when to call `mbrief view`, what each field means, and how to report the numbers without turning them into advice.
+
 ## Limits
 
 - Quotes come from Yahoo Finance through `yfinance`: unofficial, delayed, and sometimes rate-limited. A ticker without option data says so in the brief.
@@ -99,7 +119,7 @@ pytest -q                                   # offline tests
 
 ## Next
 
-- An MCP server, so an AI agent can ask for the same numbers (implied ranges, filings, the track record) directly.
+- An MCP server, so an AI agent can call the same numbers as tools instead of running `mbrief view`.
 - Kalshi probabilities next to the option-implied ones for index events.
 - Korean and other markets.
 

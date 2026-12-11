@@ -90,19 +90,47 @@ def test_ledger_logs_before_and_scores_after():
     done, k = ledger.settle(book, dt.date(2026, 12, 19), close_on)
     assert k == 2 and sorted(asked) == [("AAPL", "2026-12-18"), ("SPX", "2026-12-18")]
     card = ledger.scorecard(done)
-    assert card["n_scored"] == 2 and not card["enough"]
-    assert card["hit68"] == 1 and card["hit90"] == 1               # SPX +1.4% inside; AAPL +9% outside 92-108
+    assert card["n_scored"] == 2 and card["n_outcomes"] == 2 and card["n_expiries"] == 1 and not card["enough"]
+    assert card["rate68"] == pytest.approx(0.5) and card["rate90"] == pytest.approx(0.5)  # SPX +1.4% in; AAPL +9% out
     assert card["saw_move5"] == pytest.approx(0.5)                 # AAPL rose more than 5%
     assert card["said_move5"] == pytest.approx(0.17)
 
 
-def test_scorecard_needs_enough_forecasts():
-    rows = [dict(made_on=f"2026-0{1 + i // 28}-{1 + i % 28:02d}", ticker="SPX", expiry="2026-06-30",
-                 asof_et="x", days=7, spot=100.0, q05=92, q16=96, q50=100, q84=104, q95=108, p_down5=0.1,
-                 p_up5=0.1, atm_iv=0.2, n_warnings=0, outcome_close=100 + (i % 10) - 5, scored_on="2026-07-01")
-            for i in range(25)]
-    card = ledger.scorecard(pd.DataFrame(rows, columns=ledger.COLUMNS))
-    assert card["enough"] and card["n_scored"] == 25 and 0 < card["rate68"] <= 1 and 0 <= card["p68"] <= 1
+def _scored(i, expiry, close):
+    return dict(made_on=f"2026-0{1 + i // 28}-{1 + i % 28:02d}", ticker="SPX", expiry=expiry, asof_et="x", days=7,
+                spot=100.0, q05=92, q16=96, q50=100, q84=104, q95=108, p_down5=0.1, p_up5=0.1, atm_iv=0.2,
+                n_warnings=0, outcome_close=close, scored_on="2026-07-01")
+
+
+def test_forecasts_sharing_an_outcome_count_once():
+    # 25 daily forecasts that all point at one expiry are one outcome, not 25 pieces of evidence
+    same = pd.DataFrame([_scored(i, "2026-06-30", 101.0) for i in range(25)], columns=ledger.COLUMNS)
+    card = ledger.scorecard(same)
+    assert card["n_scored"] == 25 and card["n_outcomes"] == 1 and not card["enough"]
+    assert "p68" not in card                                       # no p-value computed as if independent
+
+    # 24 forecasts on one expiry (all inside the range) and 1 on another (outside): each outcome weighs the same
+    mixed = [_scored(i, "2026-06-30", 101.0) for i in range(24)] + [_scored(24, "2026-07-31", 120.0)]
+    card = ledger.scorecard(pd.DataFrame(mixed, columns=ledger.COLUMNS))
+    assert card["n_outcomes"] == 2 and card["rate68"] == pytest.approx(0.5)
+
+    many = pd.DataFrame([_scored(i, f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", 100 + (i % 10) - 5)
+                         for i in range(25)], columns=ledger.COLUMNS)
+    card = ledger.scorecard(many)
+    assert card["enough"] and card["n_outcomes"] == 25 and 0 < card["rate68"] <= 1
+
+
+def test_view_returns_numbers_and_the_track_record(tmp_path):
+    out = cli.view(["AAPL", "NVDA"], 7, 5, FakeImplied(fail={"NVDA"}), FakeYF(), dt.date(2026, 12, 11),
+                   root=tmp_path, now=pd.Timestamp("2026-12-11 20:00", tz="America/New_York"))
+    aapl, nvda = out["views"]
+    assert aapl["q16"] == pytest.approx(96.0) and aapl["p_down5_band"] == [0.08, 0.12]
+    assert aapl["last_close"]["date"] == "2026-12-11" and "error" in nvda
+    assert out["track_record"]["n_outcomes"] == 0 and "Risk-neutral" in out["read_as"] and "caution" not in out
+    json.dumps(out, default=str)
+    during = cli.view(["AAPL"], 7, 5, FakeImplied(), FakeYF(), dt.date(2026, 12, 11), root=tmp_path,
+                      now=pd.Timestamp("2026-12-11 11:00", tz="America/New_York"))
+    assert "caution" in during
 
 
 def test_render_in_both_languages_and_every_format():
@@ -110,7 +138,7 @@ def test_render_in_both_languages_and_every_format():
              "price": {"date": "2026-12-11", "close": 102.0, "change": 0.02}, "earnings": "2027-01-29",
              "filings": sources.Edgar("x", get=edgar_get).recent("AAPL", dt.date(2026, 12, 10))},
             {"ticker": "NVDA", "view": {"ticker": "NVDA", "error": "x"}, "price": {}, "earnings": None, "filings": []}]
-    card = {"n_scored": 3, "min_scored": 20, "n_open": 4, "enough": False}
+    card = {"n_scored": 3, "n_outcomes": 1, "min_outcomes": 20, "n_open": 4, "enough": False}
     for lang, word in (("en", "68% range 96.00 – 104.00"), ("ko", "68% 범위 96.00 – 104.00")):
         b = render.blocks(dt.date(2026, 12, 11), lang, rows, card)
         md, page, txt = render.markdown(b), render.html_doc(b, True), render.plain(b)
@@ -212,7 +240,7 @@ def test_email_and_a_failing_channel():
 
     s = settings(EMAIL_SENDER="me@example.com", EMAIL_PASSWORD="app-password", EMAIL_TO="a@x.com, b@y.com",
                  DISCORD_WEBHOOK_URL="https://discord.example/webhook")
-    b = render.blocks(dt.date(2026, 12, 11), "en", [], {"n_scored": 0, "min_scored": 20, "n_open": 0})
+    b = render.blocks(dt.date(2026, 12, 11), "en", [], {"n_scored": 0, "n_outcomes": 0, "min_outcomes": 20, "n_open": 0})
     status = notify.send_all(s, b, render, post=lambda *a, **k: Bad(), smtp=FakeSMTP)
     assert status == {"discord": "failed: RuntimeError", "email": "sent"}
     assert sent["host"] == ("smtp.gmail.com", 465) and sent["to"] == ["a@x.com", "b@y.com"]
@@ -220,3 +248,12 @@ def test_email_and_a_failing_channel():
     msg = email.message_from_string(sent["msg"])
     assert "app-password" not in sent["msg"]
     assert str(email.header.make_header(email.header.decode_header(msg["Subject"]))).startswith("Market brief")
+
+
+def test_track_record_text_once_there_is_enough():
+    many = pd.DataFrame([_scored(i, f"2026-{1 + i // 28:02d}-{1 + i % 28:02d}", 100 + (i % 10) - 5)
+                         for i in range(25)], columns=ledger.COLUMNS)
+    card = ledger.scorecard(many)
+    en = render.markdown(render.blocks(dt.date(2026, 12, 11), "en", [], card))
+    ko = render.markdown(render.blocks(dt.date(2026, 12, 11), "ko", [], card))
+    assert "25 outcomes scored (25 forecasts, 25 expiry dates" in en and "채점된 결과 25건" in ko

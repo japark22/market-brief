@@ -51,7 +51,9 @@ def implied_view(ticker: str, horizon_days: float, n_boot: int = 20, implied: Op
         "ticker": ticker, "name": d.name, "root": d.root, "expiry": d.expiry.strftime("%Y-%m-%d"),
         "days": round(float(d.days), 2), "asof_et": d.asof.strftime("%Y-%m-%d %H:%M"), "spot": ref,
         "q05": q[0], "q16": q[1], "q50": q[2], "q84": q[3], "q95": q[4],
-        "p_down5": float(down.p), "p_up5": float(up.p), "atm_iv": float(d.summary()["atm_iv"]),
+        "p_down5": float(down.p), "p_up5": float(up.p),
+        "p_down5_band": [float(down.lo), float(down.hi)], "p_up5_band": [float(up.lo), float(up.hi)],
+        "atm_iv": float(d.summary()["atm_iv"]),
         "warnings": list(d.warnings), "european": bool(d.european),
     }
 

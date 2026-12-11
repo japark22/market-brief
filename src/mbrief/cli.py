@@ -1,6 +1,8 @@
 """python -m mbrief run            fetch, forecast, score, write and send today's brief
    python -m mbrief run --no-send  everything except sending
    python -m mbrief score          only join outcomes and print the scorecard
+   python -m mbrief view AAPL SPX  one-off: what options imply for these tickers, as JSON
+                                   (for scripts and AI agents; nothing is logged or sent)
 """
 from __future__ import annotations
 
@@ -82,6 +84,31 @@ def write_outputs(md: str, page: str, rows: list[dict], card: dict, root: Path =
             readme.write_text(text, encoding="utf-8")
 
 
+READ_AS = ("Risk-neutral: what option prices imply, including a premium for bearing risk, so ranges tend "
+           "to be a little wide and crash probabilities a little high. Not a return forecast and not advice. "
+           "q05..q95 are quantiles of the price at expiry; p_down5/p_up5 are the chances of closing more than "
+           "5% below/above spot, with a band from bid-ask noise and model choice.")
+
+
+def view(tickers: list[str], days: float = 7, n_boot: int = 20, implied=None, yf=None, today=None,
+         root: Path = ROOT, now=None) -> dict:
+    """The brief's numbers for any tickers, as one JSON-ready dict, plus their logged track record."""
+    today = today or ny_today()
+    views = []
+    for tk in tickers:
+        v = sources.implied_view(tk, days, n_boot, implied)
+        v["last_close"] = sources.last_closes(tk, yf)
+        v["next_earnings"] = sources.next_earnings(tk, today, yf)
+        views.append(v)
+    book = ledger.load(root / "data" / "forecasts.csv")
+    out = {"views": views, "read_as": READ_AS,
+           "track_record": ledger.scorecard(book[book["ticker"].astype(str).isin(tickers)])}
+    if in_session(now):
+        out["caution"] = ("The US session is open: Yahoo's delayed quotes come from different moments and can "
+                          "contradict each other. Numbers read after 16:20 New York time are more reliable.")
+    return out
+
+
 def run(send: bool = True, today=None, implied=None, yf=None, edgar=None, close_on=None, post=None, smtp=None,
         settings=None, root: Path = ROOT) -> int:
     settings = settings or Settings.from_env()
@@ -110,7 +137,7 @@ def run(send: bool = True, today=None, implied=None, yf=None, edgar=None, close_
     write_outputs(md, page, rows, card, root)
     ok = sum("error" not in r["view"] for r in rows)
     notice("brief", f"{ok}/{len(rows)} tickers with option data; {n_new} forecasts logged; {n_scored} scored today; "
-                    f"{card['n_scored']} scored in total")
+                    f"{card['n_scored']} scored in total ({card['n_outcomes']} distinct outcomes)")
     if send:
         status = notify.send_all(settings, brief, render, post, smtp)
         notice("delivery", ", ".join(f"{k} {v}" for k, v in status.items()) or "no channel configured")
@@ -126,7 +153,16 @@ def main(argv=None) -> int:
     r.add_argument("--no-send", action="store_true")
     r.add_argument("--any-time", action="store_true", help="run even during the US session")
     sub.add_parser("score", help="join outcomes and print the scorecard")
+    v = sub.add_parser("view", help="print what options imply for some tickers, as JSON")
+    v.add_argument("tickers", nargs="+")
+    v.add_argument("--days", type=float, default=7, help="look this many days ahead (nearest listed expiry)")
+    v.add_argument("--n-boot", type=int, default=20)
     a = ap.parse_args(argv)
+    if a.cmd == "view":
+        from .config import parse_watchlist
+        out = view(parse_watchlist(",".join(a.tickers)), min(max(a.days, 1), 60), a.n_boot)
+        print(json.dumps(out, indent=1, default=str))
+        return 0 if any("error" not in x for x in out["views"]) else 1
     if a.cmd == "run":
         if in_session() and not a.any_time:
             notice("brief", "the US session is open; the brief uses the closing quotes, so it waits for 16:20 New York time")
