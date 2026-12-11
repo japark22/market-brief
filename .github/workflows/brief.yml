@@ -1,0 +1,68 @@
+name: brief
+
+# Builds today's brief after the US close, scores past forecasts, sends the brief to every
+# channel configured in this repository's secrets, and commits the forecast log back.
+#
+# 22:17 UTC is 17:17 New York time in winter and 18:17 in summer. GitHub sometimes starts
+# scheduled runs hours late; that is fine here, because the closing option quotes stay up
+# until the next open. A run that starts during the session waits for the next one.
+on:
+  schedule:
+    - cron: "17 22 * * 1-5"
+  workflow_dispatch:
+    inputs:
+      send:
+        description: "send to the configured channels (yes | no)"
+        default: "yes"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: brief
+  cancel-in-progress: false
+
+jobs:
+  brief:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      WATCHLIST: ${{ vars.WATCHLIST }}
+      BRIEF_LANG: ${{ vars.BRIEF_LANG }}
+      HORIZON_DAYS: ${{ vars.HORIZON_DAYS }}
+      LLM_BASE_URL: ${{ vars.LLM_BASE_URL }}
+      LLM_MODEL: ${{ vars.LLM_MODEL }}
+      SEC_CONTACT_EMAIL: ${{ secrets.SEC_CONTACT_EMAIL }}
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+      DISCORD_WEBHOOK_URL: ${{ secrets.DISCORD_WEBHOOK_URL }}
+      SLACK_WEBHOOK_URL: ${{ secrets.SLACK_WEBHOOK_URL }}
+      EMAIL_SENDER: ${{ secrets.EMAIL_SENDER }}
+      EMAIL_PASSWORD: ${{ secrets.EMAIL_PASSWORD }}
+      EMAIL_TO: ${{ secrets.EMAIL_TO }}
+      LLM_API_KEY: ${{ secrets.LLM_API_KEY }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.ref }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -e .
+      - name: build, score and send the brief
+        run: |
+          args="run"
+          [ "${{ github.event_name }}" = "workflow_dispatch" ] && args="$args --any-time"
+          [ "${{ inputs.send }}" = "no" ] && args="$args --no-send"
+          python -m mbrief $args
+      - name: commit the forecast log and the brief
+        if: always()
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data docs BRIEF.md README.md 2>/dev/null || true
+          git diff --cached --quiet && exit 0
+          git commit -q -m "brief: $(date -u +%Y-%m-%d)"
+          for i in 1 2 3; do git pull -q --rebase && git push -q && exit 0; sleep $((i * 5)); done
+          exit 1

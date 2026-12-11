@@ -1,0 +1,33 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "market-brief"
+version = "0.1.0"
+description = "A daily market brief for your watchlist that keeps score of itself: fork it, add tickers, get it every evening"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{name = "Jungan Park"}]
+keywords = ["stocks", "options", "github-actions", "telegram", "sec-edgar", "risk-neutral", "forecast-evaluation"]
+dependencies = [
+    "option-implied-density @ git+https://github.com/japark22/option-implied-density.git@main",
+    "pandas>=2.0",
+    "requests>=2.31",
+    "yfinance>=0.2.50",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+mbrief = "mbrief.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
