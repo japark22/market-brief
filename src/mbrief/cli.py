@@ -54,7 +54,7 @@ def gather(settings: Settings, today: dt.date, implied=None, yf=None, edgar=None
     since = previous_weekday(today)
     rows = []
     for tk in settings.watchlist:
-        row = {"ticker": tk, "view": sources.implied_view(tk, settings.horizon_days, settings.n_boot, implied),
+        row = {"ticker": tk, "view": sources.implied_view(tk, settings.horizon_days, settings.n_boot, implied, yf, today),
                "price": sources.last_closes(tk, yf), "earnings": sources.next_earnings(tk, today, yf),
                "filings": []}
         if edgar is not None and not sources.is_index(tk):
@@ -96,7 +96,7 @@ def view(tickers: list[str], days: float = 7, n_boot: int = 20, implied=None, yf
     today = today or ny_today()
     views = []
     for tk in tickers:
-        v = sources.implied_view(tk, days, n_boot, implied)
+        v = sources.implied_view(tk, days, n_boot, implied, yf, today)
         v["last_close"] = sources.last_closes(tk, yf)
         v["next_earnings"] = sources.next_earnings(tk, today, yf)
         views.append(v)

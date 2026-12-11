@@ -19,14 +19,15 @@ class FakeImplied:
     def __init__(self, fail=()):
         self.fail, self.calls = set(fail), []
 
-    def __call__(self, ticker, days, n_boot, n_jobs):
-        self.calls.append(ticker)
+    def __call__(self, ticker, days, n_boot, n_jobs, expiry=None):
+        self.calls.append((ticker, expiry))
         if ticker in self.fail:
             raise ValueError("Yahoo returned no option contracts")
         spot = {"SPX": 7000.0}.get(ticker, 100.0)
         q = {0.05: 0.92, 0.16: 0.96, 0.5: 1.0, 0.84: 1.04, 0.95: 1.08}
         return SimpleNamespace(
-            reference=spot, name=ticker, root=ticker, expiry=pd.Timestamp("2026-12-18 16:00"), days=days,
+            reference=spot, name=ticker, root=ticker, days=days,
+            expiry=pd.Timestamp(f"{expiry or dt.date(2026, 12, 18)} 16:00"),
             asof=pd.Timestamp("2026-12-11 16:15"), warnings=[], european=ticker == "SPX",
             quantile=lambda ps: [spot * q[p] for p in ps], summary=lambda: {"atm_iv": 0.2},
             prob_below=lambda x: Est(0.10, 0.08, 0.12), prob_above=lambda x: Est(0.07, 0.05, 0.09))
@@ -192,7 +193,7 @@ def test_full_run_writes_logs_and_sends(tmp_path):
     code = cli.run(today=dt.date(2026, 12, 11), implied=implied, yf=FakeYF(),
                    edgar=sources.Edgar("x", get=edgar_get), close_on=lambda t, d: None, post=post,
                    settings=s, root=tmp_path)
-    assert code == 0 and implied.calls == ["SPX", "AAPL", "NVDA"]
+    assert code == 0 and [t for t, _ in implied.calls] == ["SPX", "AAPL", "NVDA"]
     book = ledger.load(tmp_path / "data" / "forecasts.csv")
     assert list(book["ticker"]) == ["SPX", "AAPL"]
     readme = (tmp_path / "README.md").read_text()
@@ -257,3 +258,28 @@ def test_track_record_text_once_there_is_enough():
     en = render.markdown(render.blocks(dt.date(2026, 12, 11), "en", [], card))
     ko = render.markdown(render.blocks(dt.date(2026, 12, 11), "ko", [], card))
     assert "25 outcomes scored (25 forecasts, 25 expiry dates" in en and "채점된 결과 25건" in ko
+
+
+def test_an_expiry_that_cannot_be_fitted_falls_back_to_the_next_listed_one():
+    class NearestFails(FakeImplied):
+        def __call__(self, ticker, days, n_boot, n_jobs, expiry=None):
+            if expiry is None:
+                self.calls.append((ticker, None))
+                raise RuntimeError("no smile fitter succeeded")
+            return super().__call__(ticker, days, n_boot, n_jobs, expiry)
+
+    yf = SimpleNamespace(Ticker=lambda sym: SimpleNamespace(
+        options=("2026-12-11", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-21", "2027-01-15")))
+    imp = NearestFails()
+    v = sources.implied_view("SPX", 7, 5, imp, yf, dt.date(2026, 12, 11))
+    assert v["expiry"] == "2026-12-17"                              # 12-18 failed; 12-17 is the nearer neighbour
+    assert "could not be fitted (RuntimeError: no smile fitter succeeded)" in v["warnings"][0]
+    assert imp.calls == [("SPX", None), ("SPX", dt.date(2026, 12, 17))]
+
+    class AllFail(FakeImplied):
+        def __call__(self, *a, **k):
+            raise RuntimeError("no smile fitter succeeded")
+    v = sources.implied_view("SPX", 7, 5, AllFail(), yf, dt.date(2026, 12, 11))
+    assert v == {"ticker": "SPX", "error": "RuntimeError: no smile fitter succeeded"}
+    # without a listing (Yahoo down) there is nothing to fall back to, and the first error is reported
+    assert "error" in sources.implied_view("SPX", 7, 5, NearestFails(), SimpleNamespace(), dt.date(2026, 12, 11))

@@ -36,14 +36,50 @@ def yahoo_symbol(ticker: str) -> str:
 
 
 # ------------------------------------------------------------------ options
-def implied_view(ticker: str, horizon_days: float, n_boot: int = 20, implied: Optional[Callable] = None) -> dict:
-    """The option-implied distribution at the listed expiry closest to `horizon_days` ahead."""
+def implied_view(ticker: str, horizon_days: float, n_boot: int = 20, implied: Optional[Callable] = None,
+                 yf=None, today: Optional[dt.date] = None) -> dict:
+    """The option-implied distribution at the listed expiry closest to `horizon_days` ahead.
+
+    If that expiry cannot be fitted (a thin or inconsistent chain on one date), the two
+    listed expiries next to it are tried, nearest first, and the brief says which one it
+    used and why. The forecast is logged with the expiry it is actually for.
+    """
     if implied is None:
         from rnd import implied
     try:
-        d = implied(ticker, days=horizon_days, n_boot=n_boot, n_jobs=2)
+        return _view(implied(ticker, days=horizon_days, n_boot=n_boot, n_jobs=2), ticker)
     except Exception as e:  # noqa: BLE001 - one ticker failing must not stop the brief
-        return {"ticker": ticker, "error": f"{type(e).__name__}: {str(e)[:160]}"}
+        first = f"{type(e).__name__}: {str(e)[:160]}"
+    today = today or dt.date.today()
+    for alt in _neighbour_expiries(ticker, horizon_days, today, yf):
+        try:
+            v = _view(implied(ticker, expiry=alt, days=horizon_days, n_boot=n_boot, n_jobs=2), ticker)
+        except Exception:  # noqa: BLE001
+            continue
+        v["warnings"].insert(0, f"the expiry nearest {horizon_days:g} days could not be fitted ({first}), "
+                                f"so this is the next listed one")
+        return v
+    return {"ticker": ticker, "error": first}
+
+
+def _neighbour_expiries(ticker: str, horizon_days: float, today: dt.date, yf=None) -> list[dt.date]:
+    """The listed expiries on either side of the one nearest the horizon, nearest first."""
+    if yf is None:
+        import yfinance as yf
+    try:
+        listed = sorted({pd.Timestamp(e).date() for e in yf.Ticker(yahoo_symbol(ticker)).options})
+    except Exception:  # noqa: BLE001
+        return []
+    listed = [e for e in listed if e > today]
+    if len(listed) < 2:
+        return []
+    target = today + dt.timedelta(days=horizon_days)
+    i = min(range(len(listed)), key=lambda j: (abs((listed[j] - target).days), listed[j]))
+    side = [listed[j] for j in (i - 1, i + 1) if 0 <= j < len(listed)]
+    return sorted(side, key=lambda e: (abs((e - target).days), e))
+
+
+def _view(d, ticker: str) -> dict:
     ref = float(d.reference)
     q = [float(v) for v in d.quantile([0.05, 0.16, 0.5, 0.84, 0.95])]
     down, up = d.prob_below(0.95 * ref), d.prob_above(1.05 * ref)
