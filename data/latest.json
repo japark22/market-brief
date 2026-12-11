@@ -1,0 +1,184 @@
+{
+ "rows": [
+  {
+   "ticker": "SPX",
+   "view": {
+    "ticker": "SPX",
+    "error": "RuntimeError: no smile fitter succeeded"
+   },
+   "price": {
+    "date": "2026-12-11",
+    "close": 7066.169921875,
+    "change": 0.002781509038466634
+   },
+   "earnings": null,
+   "filings": []
+  },
+  {
+   "ticker": "NDX",
+   "view": {
+    "ticker": "NDX",
+    "name": "Nasdaq-100",
+    "root": "NDXP",
+    "expiry": "2026-12-18",
+    "days": 6.99,
+    "asof_et": "2026-12-11 16:09",
+    "spot": 26312.846,
+    "q05": 24359.226456086264,
+    "q16": 25282.30627020802,
+    "q50": 26493.045301334634,
+    "q84": 27431.66671924998,
+    "q95": 27960.95982487851,
+    "p_down5": 0.11365498002923502,
+    "p_up5": 0.10864006838048346,
+    "p_down5_band": [
+     0.11149186755902203,
+     0.11896945914441995
+    ],
+    "p_up5_band": [
+     0.10793877838476655,
+     0.1167049549010211
+    ],
+    "atm_iv": 0.30488592848512586,
+    "warnings": [],
+    "european": true
+   },
+   "price": {
+    "date": "2026-12-11",
+    "close": 26312.845703125,
+    "change": 0.012806968309075906
+   },
+   "earnings": null,
+   "filings": []
+  },
+  {
+   "ticker": "AAPL",
+   "view": {
+    "ticker": "AAPL",
+    "name": "AAPL",
+    "root": "AAPL",
+    "expiry": "2026-12-18",
+    "days": 7.0,
+    "asof_et": "2026-12-11 15:59",
+    "spot": 338.65,
+    "q05": 316.9139784569256,
+    "q16": 327.56559975415075,
+    "q50": 340.08107683947435,
+    "q84": 350.3277971375453,
+    "q95": 356.9636534713012,
+    "p_down5": 0.08432740377350112,
+    "p_up5": 0.0649199971973532,
+    "p_down5_band": [
+     0.08153765223786749,
+     0.08522207130012005
+    ],
+    "p_up5_band": [
+     0.06355287565861689,
+     0.06622391723021764
+    ],
+    "atm_iv": 0.25924722608021306,
+    "warnings": [
+     "American-style options: early exercise is ignored, so this is an approximation",
+     "the raw quotes hold 6 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
+    ],
+    "european": false
+   },
+   "price": {
+    "date": "2026-12-11",
+    "close": 338.6499938964844,
+    "change": -0.008142221945734995
+   },
+   "earnings": "2027-01-28",
+   "filings": []
+  },
+  {
+   "ticker": "NVDA",
+   "view": {
+    "ticker": "NVDA",
+    "name": "NVDA",
+    "root": "NVDA",
+    "expiry": "2026-12-18",
+    "days": 7.0,
+    "asof_et": "2026-12-11 15:59",
+    "spot": 127.53,
+    "q05": 108.01599164875257,
+    "q16": 116.1720066750184,
+    "q50": 127.73184696400118,
+    "q84": 138.65914640695885,
+    "q95": 145.89408101896126,
+    "p_down5": 0.2832568261130758,
+    "p_up5": 0.2908981087423468,
+    "p_down5_band": [
+     0.27212788188648,
+     0.2864050600234103
+    ],
+    "p_up5_band": [
+     0.2769237937312087,
+     0.293105280282886
+    ],
+    "atm_iv": 0.670172639619076,
+    "warnings": [
+     "American-style options: early exercise is ignored, so this is an approximation",
+     "the raw quotes hold 47 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
+    ],
+    "european": false
+   },
+   "price": {
+    "date": "2026-12-11",
+    "close": 127.52999877929688,
+    "change": 0.01560881651060031
+   },
+   "earnings": "2027-02-24",
+   "filings": []
+  },
+  {
+   "ticker": "TSLA",
+   "view": {
+    "ticker": "TSLA",
+    "name": "TSLA",
+    "root": "TSLA",
+    "expiry": "2026-12-18",
+    "days": 7.0,
+    "asof_et": "2026-12-11 15:59",
+    "spot": 349.17,
+    "q05": 306.11407700256945,
+    "q16": 325.48901805699654,
+    "q50": 350.7760269017312,
+    "q84": 373.9567430609146,
+    "q95": 390.06550241489697,
+    "p_down5": 0.22279645680978932,
+    "p_up5": 0.2470446770419854,
+    "p_down5_band": [
+     0.21471064104306023,
+     0.22573682044148202
+    ],
+    "p_up5_band": [
+     0.24166170967979075,
+     0.2501055866055229
+    ],
+    "atm_iv": 0.5240321674274483,
+    "warnings": [
+     "American-style options: early exercise is ignored, so this is an approximation",
+     "the raw quotes hold 26 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
+    ],
+    "european": false
+   },
+   "price": {
+    "date": "2026-12-11",
+    "close": 349.1700134277344,
+    "change": 0.00373708088882152
+   },
+   "earnings": "2027-01-27",
+   "filings": []
+  }
+ ],
+ "scorecard": {
+  "n_forecasts": 4,
+  "n_scored": 0,
+  "n_open": 4,
+  "n_outcomes": 0,
+  "n_expiries": 0,
+  "enough": false,
+  "min_outcomes": 20
+ }
+}
