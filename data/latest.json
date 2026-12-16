@@ -4,12 +4,35 @@
    "ticker": "SPX",
    "view": {
     "ticker": "SPX",
-    "error": "RuntimeError: no smile fitter succeeded"
+    "name": "S&P 500",
+    "root": "SPXW",
+    "expiry": "2026-12-23",
+    "days": 7.99,
+    "asof_et": "2026-12-15 16:14",
+    "spot": 6893.46,
+    "q05": 6551.557531382666,
+    "q16": 6746.230930048805,
+    "q50": 6989.840469808322,
+    "q84": 7172.386717613034,
+    "q95": 7268.465291115191,
+    "p_down5": 0.04914960940030644,
+    "p_up5": 0.07624693493454993,
+    "p_down5_band": [
+     0.04888883148024299,
+     0.04933959856641805
+    ],
+    "p_up5_band": [
+     0.0760928060145562,
+     0.07664441058133703
+    ],
+    "atm_iv": 0.21723172678953007,
+    "warnings": [],
+    "european": true
    },
    "price": {
-    "date": "2026-12-11",
-    "close": 7066.169921875,
-    "change": 0.002781509038466634
+    "date": "2026-12-14",
+    "close": 6984.580078125,
+    "change": -0.011546544259772085
    },
    "earnings": null,
    "filings": []
@@ -18,35 +41,12 @@
    "ticker": "NDX",
    "view": {
     "ticker": "NDX",
-    "name": "Nasdaq-100",
-    "root": "NDXP",
-    "expiry": "2026-12-18",
-    "days": 6.99,
-    "asof_et": "2026-12-11 16:09",
-    "spot": 26312.846,
-    "q05": 24359.226456078344,
-    "q16": 25282.306270201272,
-    "q50": 26493.045301338603,
-    "q84": 27431.66671924735,
-    "q95": 27960.95982487762,
-    "p_down5": 0.11365498003056351,
-    "p_up5": 0.10864006838002016,
-    "p_down5_band": [
-     0.11149237306688906,
-     0.11896946239352335
-    ],
-    "p_up5_band": [
-     0.10793877838507712,
-     0.11670495056314065
-    ],
-    "atm_iv": 0.3048859284852226,
-    "warnings": [],
-    "european": true
+    "error": "RuntimeError: no smile fitter succeeded (svi: InsufficientData: fewer than 3 strikes with two-sided call and put quotes; spline: InsufficientData: fewer than 3 strikes with t"
    },
    "price": {
-    "date": "2026-12-11",
-    "close": 26312.849609375,
-    "change": 0.012807118664429407
+    "date": "2026-12-14",
+    "close": 25951.630859375,
+    "change": -0.01372784610418254
    },
    "earnings": null,
    "filings": []
@@ -55,38 +55,12 @@
    "ticker": "AAPL",
    "view": {
     "ticker": "AAPL",
-    "name": "AAPL",
-    "root": "AAPL",
-    "expiry": "2026-12-18",
-    "days": 7.0,
-    "asof_et": "2026-12-11 15:59",
-    "spot": 338.65,
-    "q05": 316.91397845697344,
-    "q16": 327.56559975415024,
-    "q50": 340.08107683947355,
-    "q84": 350.3277971375452,
-    "q95": 356.9636534713009,
-    "p_down5": 0.08432740377340142,
-    "p_up5": 0.06491999719735109,
-    "p_down5_band": [
-     0.08153764425539034,
-     0.08522207130011912
-    ],
-    "p_up5_band": [
-     0.06355287565861588,
-     0.06622391723021809
-    ],
-    "atm_iv": 0.2592472260802066,
-    "warnings": [
-     "American-style options: early exercise is ignored, so this is an approximation",
-     "the raw quotes hold 6 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
-    ],
-    "european": false
+    "error": "RuntimeError: no smile fitter succeeded (svi: InsufficientData: fewer than 3 strikes with two-sided call and put quotes; spline: InsufficientData: fewer than 3 strikes with t"
    },
    "price": {
-    "date": "2026-12-11",
-    "close": 338.6499938964844,
-    "change": -0.008142221945734995
+    "date": "2026-12-14",
+    "close": 332.6700134277344,
+    "change": -0.0176582919726197
    },
    "earnings": "2027-01-28",
    "filings": []
@@ -95,38 +69,12 @@
    "ticker": "NVDA",
    "view": {
     "ticker": "NVDA",
-    "name": "NVDA",
-    "root": "NVDA",
-    "expiry": "2026-12-18",
-    "days": 7.0,
-    "asof_et": "2026-12-11 15:59",
-    "spot": 127.53,
-    "q05": 108.01599164875115,
-    "q16": 116.17200667502073,
-    "q50": 127.73184696399832,
-    "q84": 138.65914640699674,
-    "q95": 145.89408101918127,
-    "p_down5": 0.2832568261130677,
-    "p_up5": 0.29089810874217426,
-    "p_down5_band": [
-     0.27212796853111687,
-     0.2864050600233728
-    ],
-    "p_up5_band": [
-     0.27692394863198544,
-     0.2931052802827475
-    ],
-    "atm_iv": 0.6701726396190939,
-    "warnings": [
-     "American-style options: early exercise is ignored, so this is an approximation",
-     "the raw quotes hold 47 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
-    ],
-    "european": false
+    "error": "RuntimeError: no smile fitter succeeded (svi: InsufficientData: fewer than 3 strikes with two-sided call and put quotes; spline: InsufficientData: fewer than 3 strikes with t"
    },
    "price": {
-    "date": "2026-12-11",
-    "close": 127.52999877929688,
-    "change": 0.01560881651060031
+    "date": "2026-12-14",
+    "close": 123.62000274658203,
+    "change": -0.0306594218626276
    },
    "earnings": "2027-02-24",
    "filings": []
@@ -135,47 +83,21 @@
    "ticker": "TSLA",
    "view": {
     "ticker": "TSLA",
-    "name": "TSLA",
-    "root": "TSLA",
-    "expiry": "2026-12-18",
-    "days": 7.0,
-    "asof_et": "2026-12-11 15:59",
-    "spot": 349.17,
-    "q05": 306.11407700256325,
-    "q16": 325.4890180569947,
-    "q50": 350.7760269017329,
-    "q84": 373.95674306091087,
-    "q95": 390.0655024149018,
-    "p_down5": 0.22279645680979376,
-    "p_up5": 0.2470446770419703,
-    "p_down5_band": [
-     0.21471085010420166,
-     0.22573682044145768
-    ],
-    "p_up5_band": [
-     0.2416616158493896,
-     0.25010558660556964
-    ],
-    "atm_iv": 0.5240321674274449,
-    "warnings": [
-     "American-style options: early exercise is ignored, so this is an approximation",
-     "the raw quotes hold 26 executable arbitrage violations, so they were not all current at the same moment; treat the shape with caution"
-    ],
-    "european": false
+    "error": "RuntimeError: no smile fitter succeeded (svi: InsufficientData: fewer than 3 strikes with two-sided call and put quotes; spline: InsufficientData: fewer than 3 strikes with t"
    },
    "price": {
-    "date": "2026-12-11",
-    "close": 349.1700134277344,
-    "change": 0.00373708088882152
+    "date": "2026-12-14",
+    "close": 362.57000732421875,
+    "change": 0.03837670298471285
    },
    "earnings": "2027-01-27",
    "filings": []
   }
  ],
  "scorecard": {
-  "n_forecasts": 4,
+  "n_forecasts": 5,
   "n_scored": 0,
-  "n_open": 4,
+  "n_open": 5,
   "n_outcomes": 0,
   "n_expiries": 0,
   "enough": false,
