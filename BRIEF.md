@@ -1,6 +1,6 @@
 ## Market brief — 2026-12-24
 
-**Track record.** 9 of the 20 outcomes needed have been scored so far, so there is not enough to judge yet (10 forecasts scored, 28 waiting for their expiry; forecasts for the same ticker and expiry share one outcome and count once).
+**Track record.** 13 of the 20 outcomes needed have been scored so far, so there is not enough to judge yet (18 forecasts scored, 20 waiting for their expiry; forecasts for the same ticker and expiry share one outcome and count once).
 
 **SPX  7,430.93 (+0.7%)**  
 By 2026-12-31 (7 days): 68% range 7,358.74 – 7,521.51 (-1.0% / +1.2%), 90% 7,226.41 – 7,574.24  
