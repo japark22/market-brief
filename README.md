@@ -19,33 +19,33 @@ Free: it runs on GitHub Actions in your fork, with public, key-free data. No ser
 This is the live output of this repository's own run, rewritten after every US close.
 
 <!-- brief:start -->
-## Market brief — 2026-12-29
+## Market brief — 2026-12-30
 
-**Track record.** 18 of the 20 outcomes needed have been scored so far, so there is not enough to judge yet (26 forecasts scored, 22 waiting for their expiry; forecasts for the same ticker and expiry share one outcome and count once).
+**Track record.** 20 outcomes scored (28 forecasts, 5 expiry dates, 2026-12-11 to 2026-12-22; each ticker and expiry counts once). The 68% range held the close 55% of the time (target 68%), the 90% range 85% (target 90%). Moves beyond 5%: priced at 23% on average, happened 40%.
 
-**SPX  7,393.40 (-0.3%)**  
-By 2027-01-05 (7 days): 68% range 7,316.55 – 7,506.38 (-1.0% / +1.5%), 90% 7,222.79 – 7,552.93  
-P(down >5%) 1% · P(up >5%) 0% · implied vol 10%  
+**SPX  7,331.44 (-0.8%)**  
+By 2027-01-06 (7 days): 68% range 7,218.96 – 7,444.93 (-1.5% / +1.5%), 90% 7,102.79 – 7,496.73  
+P(down >5%) 1% · P(up >5%) 0% · implied vol 12%  
 
-**NDX  27,756 (-0.6%)**  
-By 2027-01-05 (7 days): 68% range 27,240 – 28,306 (-1.9% / +2.0%), 90% 26,740 – 28,608  
-P(down >5%) 2% · P(up >5%) 0% · implied vol 15%  
+**NDX  27,555 (-0.7%)**  
+By 2027-01-06 (7 days): 68% range 26,914 – 28,178 (-2.3% / +2.3%), 90% 26,351 – 28,492  
+P(down >5%) 3% · P(up >5%) 1% · implied vol 17%  
 
-**AAPL  343.40 (-0.1%)**  
-By 2027-01-04 (6 days): 68% range 337.62 – 349.86 (-1.7% / +1.9%), 90% 332.64 – 354.07  
-P(down >5%) 1% · P(up >5%) 1% · implied vol 15%  
+**AAPL  339.98 (-1.0%)**  
+By 2027-01-06 (7 days): 68% range 332.01 – 348.76 (-2.3% / +2.6%), 90% 325.02 – 354.32  
+P(down >5%) 4% · P(up >5%) 3% · implied vol 19%  
 ⚠ American-style options: early exercise is ignored, so this is an approximation  
 Next earnings: 2027-01-28  
 
-**NVDA  140.11 (-1.2%)**  
-By 2027-01-04 (6 days): 68% range 134.41 – 146.00 (-4.1% / +4.2%), 90% 130.18 – 150.24  
-P(down >5%) 11% · P(up >5%) 12% · implied vol 34%  
+**NVDA  136.67 (-2.5%)**  
+By 2027-01-06 (7 days): 68% range 128.27 – 145.02 (-6.1% / +6.1%), 90% 122.34 – 150.83  
+P(down >5%) 21% · P(up >5%) 21% · implied vol 46%  
 ⚠ American-style options: early exercise is ignored, so this is an approximation  
 Next earnings: 2027-02-24  
 
-**TSLA  384.24 (-0.4%)**  
-By 2027-01-04 (6 days): 68% range 369.32 – 399.59 (-3.9% / +4.0%), 90% 357.78 – 409.89  
-P(down >5%) 10% · P(up >5%) 11% · implied vol 32%  
+**TSLA  387.54 (+0.9%)**  
+By 2027-01-06 (7 days): 68% range 368.26 – 407.81 (-5.0% / +5.2%), 90% 353.89 – 421.84  
+P(down >5%) 16% · P(up >5%) 17% · implied vol 38%  
 ⚠ American-style options: early exercise is ignored, so this is an approximation  
 Next earnings: 2027-01-27  
 
